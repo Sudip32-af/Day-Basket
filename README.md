@@ -1,4 +1,4 @@
-# DayBasket v1.3 – QA-reviewed local development package
+# DayBasket v1.3.1 – QA-reviewed local development package
 
 This is a standalone local copy of DayBasket's navy/coral ecommerce storefront, admin console and commerce API. No cloud access, account connection, hosted admin password, npm installation or third-party payment/courier setup is needed.
 
@@ -20,7 +20,7 @@ Stop the server with Ctrl+C and run `npm.cmd run admin:reset`. It generates a ne
 - This adapter runs only on loopback. It is deliberately NOT production authentication and should never be exposed to a public network.
 
 ## Main flows
-- Customer: browse category/mega menus → search/filter → add item → change quantities → coupon → checkout with fictional information and COD / Card / UPI sandbox payment selection → My orders → tracking or cancellation.
+- Customer: browse the live department mega menu (category previews, stock, price and offers filters, featured products, keyboard and touch controls) → search/filter → add item → change quantities → coupon → checkout with fictional information and COD / Card / UPI sandbox payment selection → My orders → tracking or cancellation.
 - Administrator: sign in → dashboard → add/edit/archive product → stock movements → orders → Confirmed → Packed → Out for delivery → Delivered. Cancellation releases stock; invalid status transitions are refused. Manage coupons, delivery fees, customers, audit log, and CSV exports.
 - Card and UPI options simulate payment only; no sensitive financial details are requested. Real payments, real delivery, externally linked stock and actual courier integration are not included. Use synthetic test data only.
 
