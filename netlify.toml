@@ -1,9 +1,13 @@
 "$schema" = "https://open-api.netlify.com/netlify.schema.json"
 
 [build]
-  command = "npm run build"
+  command = "npm run build:netlify"
   publish = "dist"
   environment = { NODE_VERSION = "24" }
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
 
 # Keep links from the original deployment working after publishing dist at /.
 [[redirects]]

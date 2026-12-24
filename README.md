@@ -1,4 +1,4 @@
-# DayBasket v1.4 – QA-reviewed local development package
+# DayBasket v1.5 – QA-reviewed local development package
 
 This is a standalone local copy of DayBasket's navy/coral ecommerce storefront, admin console and commerce API. No cloud access, account connection, hosted admin password, npm installation or third-party payment/courier setup is needed.
 
@@ -51,3 +51,6 @@ This local QA setup is intended for personal development and testing, not produc
 
 ## Responsive verification
 The storefront and admin console use responsive phone, tablet and desktop layouts. Browser viewport checks at 320, 360, 390, 430, 768, 820, 834, 1024, 1180, 1440 and 1920 CSS pixels covered the home, shop, product, checkout, orders, help, admin login, dashboard and products views (99 layout checks). No page-level horizontal overflow was observed. Admin data tables and category navigation scroll within their own containers. These are browser viewport tests, not physical-device certification.
+
+## Netlify deployment (online demo)
+The Git-linked Netlify build runs `npm run build:netlify`. A serverless function serves `/api/*` and `/catalog.js` using the same commerce Worker and a private SQLite snapshot persisted in Netlify Blobs. Strong reads and conditional writes prevent lost updates. It is a bounded demo database (4 MiB), not a high-traffic production architecture. The online store is separate from localhost and the managed Site database. Browser order history is linked to a secure guest cookie, not a cross-device customer account. Admin credentials are salted/hashed in the private database; a one-time activation token is used only to set the first password. No real payments, deliveries, or real personal details. Free-plan use is subject to Netlify limits and credits.

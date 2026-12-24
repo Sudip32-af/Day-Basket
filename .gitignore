@@ -7,3 +7,7 @@ node_modules/
 *.sqlite-shm
 admin-code.txt
 dist/server/
+
+netlify/lib/generated-worker.mjs
+netlify/lib/generated-migrations.mjs
+.netlify/
