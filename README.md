@@ -1,4 +1,4 @@
-# DayBasket v1.2 – QA-reviewed local development package
+# DayBasket v1.3 – QA-reviewed local development package
 
 This is a standalone local copy of DayBasket's navy/coral ecommerce storefront, admin console and commerce API. No cloud access, account connection, hosted admin password, npm installation or third-party payment/courier setup is needed.
 
@@ -26,7 +26,7 @@ Stop the server with Ctrl+C and run `npm.cmd run admin:reset`. It generates a ne
 
 ## Updating from the previous Windows ZIP
 
-Stop the existing local server. Back up its entire `local-data` folder before updating. Clone v1.1 into a new folder, then copy the old `local-data` directory into the new folder before starting. The migration preserves existing products, orders, stock, and admin code. The old shared browser basket is isolated by account in v1.1; you may need to rebuild an existing unsubmitted basket.
+Stop the existing local server. Back up its entire `local-data` folder before updating. Clone the current main branch into a new folder, then copy the old `local-data` directory into the new folder before starting. The migration preserves existing products, orders, stock, and admin code. The old shared browser basket is isolated by account in v1.1; you may need to rebuild an existing unsubmitted basket.
 
 ## Persistent local data
 `local-data/daybasket.sqlite` starts with a clean seed of 16 products, example stock and FRESH50. Local orders and stock/setting changes remain after restarting. No production database records or credentials are included, and changes do not sync to the hosted site. Back up the entire local-data folder after stopping the server. To start a separate clean test database, stop the server and move the local-data folder to a backup location, then restart.
@@ -43,7 +43,7 @@ Stop the existing local server. Back up its entire `local-data` folder before up
 After editing frontend or Worker source, run `npm run build` before restarting the server. Run `npm test` to execute the regression checks without modifying your local database. Run `npm run test:local` for HTTP/concurrency/restart tests and `npm run test:upgrade` for the existing-data migration test. Run `npm run test:admin` for account provisioning, login and password resets. The existing Python `build.py` can regenerate the storefront HTML from its template (Python 3 is optional, not required to run).
 
 ### Alternative port
-PowerShell: `$env:PORT="3001"; npm start`
+PowerShell: `$env:PORT="3001"; npm.cmd start`
 Command Prompt: `set PORT=3001 && npm start`
 Then open http://127.0.0.1:3001/.
 
