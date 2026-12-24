@@ -23,7 +23,7 @@ try{
  const base='http://127.0.0.1:'+port;
  const orders=await(await fetch(base+'/api/orders')).json();assert.equal(orders.orders[0].id,'OLD-FIXTURE');
  const catalog=await(await fetch(base+'/api/catalog')).json();assert.equal(catalog.products[0].stock,38);assert.equal(catalog.products.length,1);
- const res=await fetch(base+'/api/admin/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:'old-local-qa-password'})});assert.equal(res.status,200);
+ const res=await fetch(base+'/api/admin/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:'admin',password:'old-local-qa-password'})});assert.equal(res.status,200);
  const check=new DatabaseSync(join(dir,'daybasket.sqlite'));assert.equal(check.prepare('SELECT COUNT(*) AS n FROM _local_migrations').get().n,2);check.close();
  console.log('PASS v1-to-v1.1 database migration: existing order, product, stock and local admin code preserved.');
 }finally{await new Promise(resolve=>{p.once('exit',resolve);p.kill()});rmSync(dir,{recursive:true,force:true})}

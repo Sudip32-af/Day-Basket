@@ -41,8 +41,10 @@ class LocalDB{
 const passwordFile=resolve(dataDir,'admin-code.txt');
 if(!existsSync(passwordFile))writeFileSync(passwordFile,randomBytes(16).toString('hex')+'\n',{mode:0o600,flag:'wx'});
 const password=(process.env.DAYBASKET_ADMIN_CODE||readFileSync(passwordFile,'utf8')).trim();
-if(password.length<12||password.length>200)throw Error('Local admin code must contain 12–200 characters.');
-const env={DB:new LocalDB(),ADMIN_PASSWORD:password};
+if(password.length<12||password.length>200)throw Error('Local admin password must contain 12–200 characters.');
+const username=(process.env.DAYBASKET_ADMIN_USERNAME||'admin').trim().toLowerCase();
+if(!/^[a-z0-9][a-z0-9._-]{1,99}$/.test(username))throw Error('Invalid local admin login ID.');
+const env={DB:new LocalDB(),ADMIN_USERNAME:username,ADMIN_PASSWORD:password};
 const validHost=new Set([host+':'+port,'localhost:'+port]);
 if(process.env.DAYBASKET_PREVIEW==='1'){validHost.add('127.0.0.1:4173');validHost.add('localhost:4173')}
 const identities={qa1:{name:'Local QA Customer 1',email:'customer1@example.invalid'},qa2:{name:'Local QA Customer 2',email:'customer2@example.invalid'}};
@@ -78,7 +80,7 @@ const server=createServer(async(req,res)=>{
  }catch(error){console.error('Local server error:',error.message);if(!res.headersSent)res.writeHead(500,{'Content-Type':'application/json'});res.end(JSON.stringify({message:'Local server error. Check the terminal.'}))}
 });
 server.listen(port,host,()=>{
- console.log('\nDayBasket is running locally.\nStorefront: '+origin+'\nAdmin panel: '+origin+'/admin\nTest account switch: '+origin+'/local-account\nLocal admin code: '+password+'\nDatabase: '+resolve(dataDir,'daybasket.sqlite')+'\nPress Ctrl+C to stop.\n');
+ console.log('\nDayBasket is running locally.\nStorefront: '+origin+'\nAdmin panel: '+origin+'/admin\nTest account switch: '+origin+'/local-account\nAdmin login ID: '+username+'\nAdmin password: '+password+'\nDatabase: '+resolve(dataDir,'daybasket.sqlite')+'\nPress Ctrl+C to stop.\n');
  if(process.argv.includes('--open')){const cmd=process.platform==='win32'?'cmd':process.platform==='darwin'?'open':'xdg-open';const args=process.platform==='win32'?['/c','start','',origin]:[origin];const child=spawn(cmd,args,{detached:true,stdio:'ignore',windowsHide:true});child.on('error',()=>console.log('Open the storefront URL manually.'));child.unref()}
 });
 server.on('error',e=>{if(e.code==='EADDRINUSE')console.error('Port '+port+' is already in use. Set PORT to another value, such as 3001.');else console.error(e.message);process.exitCode=1;db.close()});

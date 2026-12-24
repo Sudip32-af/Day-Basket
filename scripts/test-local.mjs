@@ -26,7 +26,7 @@ try{
  assert.equal((await fetch(base+'/')).status,200);assert.equal((await fetch(base+'/admin')).status,200);
  const initial=await api('/api/catalog');assert.equal(initial.val.products.length,16);
  assert.equal((await api('/api/admin/dashboard')).response.status,403);
- const log=await api('/api/admin/login','POST',{password});assert.equal(log.response.status,200);cookie=log.response.headers.get('set-cookie').split(';')[0];
+ const log=await api('/api/admin/login','POST',{username:'admin',password});assert.equal(log.response.status,200);cookie=log.response.headers.get('set-cookie').split(';')[0];
  assert.equal((await api('/api/admin/dashboard','GET',undefined,'qa1',true)).response.status,200);
  const q=await api('/api/quote','POST',{items:{bananas:2}});
  const o=await api('/api/orders','POST',{items:{bananas:2},expected_total:q.val.total,name:'QA Synthetic',phone:'+12025550100',address:'Example test address',city:'Kolkata',pin:'700001',request_id:'test-local-http-001'});

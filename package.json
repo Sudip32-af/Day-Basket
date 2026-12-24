@@ -1,6 +1,6 @@
 {
   "name": "daybasket-local",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -15,6 +15,9 @@
     "prestart": "node scripts/build-worker.mjs",
     "pretest": "node scripts/build-worker.mjs",
     "pretest:local": "node scripts/build-worker.mjs",
-    "pretest:upgrade": "node scripts/build-worker.mjs"
+    "pretest:upgrade": "node scripts/build-worker.mjs",
+    "admin:reset": "node local/reset-admin.mjs",
+    "test:admin": "node scripts/test-admin-reset.mjs",
+    "pretest:admin": "node scripts/build-worker.mjs"
   }
 }
