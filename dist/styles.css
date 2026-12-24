@@ -365,3 +365,16 @@ input,select,textarea{max-width:100%}
  .mega-hub-preview{min-width:0}
 }
 @media(max-width:359px){.mega-hub-footer{gap:4px;padding-inline:7px}.mega-hub-footer>a{font-size:9px;padding-inline:2px}}
+
+/* Netlify free-plan badge: leave a dedicated noninteractive strip below the mobile navigation. */
+html.netlify-host{--hosting-badge-space:58px}
+.netlify-host .toast{bottom:calc(22px + var(--hosting-badge-space))}
+@media(max-width:760px) and (min-height:531px){
+ .netlify-host .mobile-bottom{bottom:calc(var(--hosting-badge-space) + env(safe-area-inset-bottom,0px));padding-bottom:7px}
+ .netlify-host .footbottom{padding-bottom:calc(90px + var(--hosting-badge-space) + env(safe-area-inset-bottom,0px))}
+ .netlify-host .toast{bottom:calc(80px + var(--hosting-badge-space) + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:760px) and (max-height:530px) and (orientation:landscape){
+ .netlify-host .footbottom{padding-bottom:calc(20px + var(--hosting-badge-space))}
+ .netlify-host .toast{bottom:calc(22px + var(--hosting-badge-space))}
+}

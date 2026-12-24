@@ -1,4 +1,6 @@
 "use strict";
+// Netlify injects a bottom-right badge on some public free-plan sites. Reserve its area without changing the badge.
+if(location.hostname.endsWith(".netlify.app"))document.documentElement.classList.add("netlify-host");
 if(!Array.isArray(window.DAYBASKET_CATALOG)){const notice=document.createElement("div");notice.setAttribute("role","alert");notice.className="catalog-error";notice.textContent="The catalog could not load. Please refresh to try again.";document.body.prepend(notice);document.querySelectorAll("[data-add],[data-open-cart],#checkout-form button").forEach(b=>b.disabled=true);throw Error("Catalog unavailable")}
 const catalog=window.DAYBASKET_CATALOG.map(p=>({...p,image:typeof p.image==="string"&&p.image.trim()?p.image:"/assets/"+encodeURIComponent(p.id)+".webp"})), byId=Object.assign(Object.create(null),Object.fromEntries(catalog.map(p=>[p.id,p])));
 const localAccount=window.DAYBASKET_LOCAL_ACCOUNT||null;
