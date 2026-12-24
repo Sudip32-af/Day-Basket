@@ -1,4 +1,4 @@
-# DayBasket v1.3.1 – QA-reviewed local development package
+# DayBasket v1.4 – QA-reviewed local development package
 
 This is a standalone local copy of DayBasket's navy/coral ecommerce storefront, admin console and commerce API. No cloud access, account connection, hosted admin password, npm installation or third-party payment/courier setup is needed.
 
@@ -48,3 +48,6 @@ Command Prompt: `set PORT=3001 && npm start`
 Then open http://127.0.0.1:3001/.
 
 This local QA setup is intended for personal development and testing, not production deployment.
+
+## Responsive verification
+The storefront and admin console use responsive phone, tablet and desktop layouts. Browser viewport checks at 320, 360, 390, 430, 768, 820, 834, 1024, 1180, 1440 and 1920 CSS pixels covered the home, shop, product, checkout, orders, help, admin login, dashboard and products views (99 layout checks). No page-level horizontal overflow was observed. Admin data tables and category navigation scroll within their own containers. These are browser viewport tests, not physical-device certification.

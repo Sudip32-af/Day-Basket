@@ -31,7 +31,7 @@
  bar.append(hub);
  const deptButtons=[...hub.querySelectorAll("[data-department]")],preview=hub.querySelector(".mega-hub-preview"),feature=hub.querySelector(".mega-hub-feature");
  let active=null,selected=-1,pinned=false,openTimer,closeTimer,previewTimer;
- const desktop=()=>matchMedia("(min-width:761px) and (hover:hover)").matches;
+ const desktop=()=>matchMedia("(min-width:1025px) and (hover:hover) and (pointer:fine)").matches;
  const currentCategory=new URLSearchParams(location.search).get("category");
  toggles.forEach((b,i)=>{b.setAttribute("aria-controls",hub.id);b.setAttribute("aria-expanded","false");if((i===0&&!currentCategory&&location.pathname==="/shop.html")||(i>0&&currentCategory===departments[i].category))b.classList.add("is-current")});
  function render(i){
