@@ -73,6 +73,11 @@ page('product.html','Product details','Explore product information and add sampl
 page('checkout.html','Checkout','Review your basket and place a simulated order without real payment or delivery.',checkout)
 page('orders.html','My orders','Track database-backed sandbox orders, fulfillment and cancellations.',orders)
 page('help.html','Help and FAQ','Learn about this simulated grocery shopping experience and privacy.',help_page)
-(d/'catalog.js').write_text('window.DAYBASKET_CATALOG='+json.dumps(catalog,ensure_ascii=False)+';')
+# Static deployments (such as Netlify) need explicit image URLs; hosted API
+# supplies its own catalog. Do not invent live inventory in the static seed.
+static_catalog=[{**p,'image':'/assets/'+p['id']+'.webp'} for p in catalog]
+for p in static_catalog:
+ if not (d/p['image'].lstrip('/')).is_file(): raise FileNotFoundError(p['image'])
+(d/'catalog.js').write_text('window.DAYBASKET_CATALOG='+json.dumps(static_catalog,ensure_ascii=False)+';')
 (d/'assets/favicon.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#182840"/><path d="M14 28h36l-4 22H18L14 28Zm8 0 10-14 10 14M11 28h42M26 34v9m12-9v9" stroke="#FFB99E" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 print('Built',len(list(d.glob('*.html'))),'pages')
