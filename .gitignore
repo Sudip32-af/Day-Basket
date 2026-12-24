@@ -1,0 +1,9 @@
+local-data/
+node_modules/
+.env*
+.openai/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+admin-code.txt
+dist/server/

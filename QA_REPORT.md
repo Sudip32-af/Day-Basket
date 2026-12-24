@@ -1,0 +1,65 @@
+# DayBasket v1.1 – QA review and fix report
+
+**Date:** 24 December 2026  
+**Environment:** Local Node.js 24 / SQLite, isolated synthetic data. This report describes the local sandbox.  
+**Result:** All executed regression suites passed. The reviewed version is a functional ecommerce QA sandbox; no actual payment gateway or courier is connected.
+
+## Defects and improvements
+
+| ID | Severity | Module | Finding | Fix / retest |
+|---|---|---|---|---|
+| DB-01 | High | Cart / promotions | Removing the final item did not clear the stored coupon; a rebuilt basket could inherit it. | Clears coupon and checkout token on empty cart. Browser confirmed FRESH50 applied at ₹636, total ₹586, then removed last item and re-added rice: coupon blank, total ₹184. |
+| DB-02 | High | Customer accounts | Cart and saved products shared the same local storage across the two test accounts. | Customer-specific local storage; stale-account API guard. Browser QA1 added a product; QA2 saw empty basket and no orders. |
+| DB-03 | High | Checkout | Request token regenerated after navigation/reload, increasing duplicate-order risk; reusing a token with altered details could return an unrelated previous result. | Persisted request fingerprint/token, exact same-request replay only, conflicting payload rejected. Concurrent HTTP test received one 201 and one 200 with the same order ID. |
+| DB-04 | High | Admin authentication | Logout cleared the browser cookie but did not revoke an already-issued token. | Random, hashed server-side sessions with expiry, user binding, and deletion at logout. Replayed token rejected after sign-out. |
+| DB-05 | High | Product management | Admin edits could overwrite intervening product or stock changes. | Atomic stock/revision match; stale editor returns 409. Inventory journal records real adjustments only. |
+| DB-06 | High | Fulfillment | Concurrent transitions could write extra audit entries when the winning transition was already applied. | Conditional transactional update; audit/event only on successful transition. Two concurrent cancellation requests returned 200 and 409; one cancellation event and one stock restore after restart. |
+| DB-07 | High | Pricing | A quote could become stale when delivery fee or coupon rules changed before the order transaction. | SQL trigger validates delivery, coupon and order total at insert; item trigger verifies current prices and stock. Stale checkout rejected. |
+| DB-08 | Medium | Catalog and product detail | Inherited object property names could be interpreted as product IDs. | Map/own-property validation, not-found handling and regression tests for unknown IDs. |
+| DB-09 | Medium | Navigation and merchandising | Mega-menu product links used seed records; newly added or recategorized products could be missing; home shelves could become stale. | Category menu rebuilt from current catalog; homepage shelves use current category/deal criteria. Browser created 'QA Synthetic Fruit' and confirmed it appeared in the mega menu and product detail. |
+| DB-10 | Medium | Search and filtering | Filter/sort URL was not consistently saved; reload could lose selection. | URL reflects category, search, flags and sort. Browser search for rice returned one result and updated query while preserving category. |
+| DB-11 | Medium | Catalog display | Equal MRP and sale price could show a misleading 0% discount and struck-through identical price. | Discount badge/strike-through shown only for a genuine reduction. Browser-created equal-price SKU displayed no discount. |
+| DB-12 | Medium | Accessibility | Quantity button focus could disappear when cart controls re-rendered; product remove and coupon remove labels were ambiguous. | Restores focus, distinct accessible remove labels, cart drawer open/close tested after scrolling; body overflow restored. |
+| DB-13 | Medium | Checkout form | Errors were not associated to their individual fields; could remain after editing. | Field-level aria-describedby and status, errors clear on input. Browser rejected blank fields and accepted synthetic valid values. |
+| DB-14 | Medium | Admin UI | Navigating rapidly or back/forward could leave stale screen results; CSV formula-like values were not escaped after leading whitespace. | Navigation request guard, hash-change navigation, mobile menu ARIA state, CSV prefix protection. |
+| DB-15 | Medium | Local release | Browser could cache stale JS/CSS after code changes and restart. A failed catalog load could leave unusable static controls. | Revalidate JS/CSS/HTML; catalog failure visibly reported; affected controls disabled. |
+| DB-16 | Low | SEO/content | Admin meta description absent; My Orders metadata still described local-only summaries; sandbox copy and delivery message could diverge. | Complete title/description, corrected copy, sandbox noindex, dynamic threshold. Static audit passed on all seven HTML pages. |
+| DB-17 | Low | Local server security | Local account route accepted unsupported methods/unsafe object keys; stale tab could act under a switched identity. | Strict account allowlist, method checks, origin and known loopback host checks, synthetic account assertion. |
+
+All fixes are in the v1.1 local release. The preview database was deliberately separate from the downloadable package.
+
+## Regression evidence
+
+| Test group | Result | Evidence |
+|---|---|---|
+| API regression | PASS | 57 response checks plus associated state assertions: authentication, quote validation, checkout, idempotency, stock/price rules, SKU validation, catalog management, coupons, delivery, status transitions and reporting. |
+| Local HTTP | PASS | Real loopback server: storefront/admin routes; sign-in and revocation; customer isolation; simultaneous same-key orders and cancellations; persisted order/status/stock after two restarts; cross-origin rejection. |
+| Upgrade / data preservation | PASS | v1 database fixture migrated to v1.1; existing order, product, stock and local admin code preserved. |
+| Browser | PASS | Desktop storefront nav, mega menu, cart after scroll, coupon/reset, checkout required validation, synthetic order, tracking and cancellation, admin dashboard/order details, product creation, inventory journal, customers, coupons, delivery settings, activity log, and test account switch. |
+| Source / static HTML | PASS | 7 pages with unique IDs, nonempty title/meta description, labeled static form inputs, resolved local links/assets; 219 image occurrences, zero missing alt attributes. Empty alt attributes were decorative/redundant icons. Two admin H1s belong to mutually exclusive login and dashboard states. |
+| Release package | PASS | Build and tests executed using Node.js 24; ZIP excludes private deployment config, local admin secrets, runtime SQLite files and synthetic QA orders. |
+
+## Metadata audit (final static HTML)
+
+| Page | Title | Title chars | Meta description | Description chars |
+|---|---|---:|---|---:|
+| /admin.html | DayBasket \| Admin Console | 25 | Manage DayBasket products, stock, orders, customers, discounts and delivery settings. | 85 |
+| /checkout.html | Checkout \| DayBasket | 20 | Review your basket and place a simulated order without real payment or delivery. | 80 |
+| /help.html | Help and FAQ \| DayBasket | 24 | Learn about this simulated grocery shopping experience and privacy. | 67 |
+| /index.html | Fresh groceries, everyday essentials \| DayBasket | 48 | DayBasket grocery storefront concept. Explore fresh produce, dairy, pantry and everyday essentials. | 99 |
+| /orders.html | My orders \| DayBasket | 21 | Track database-backed sandbox orders, fulfillment and cancellations. | 68 |
+| /product.html | Product details \| DayBasket | 27 | Explore product information and add sample grocery products to your basket. | 75 |
+| /shop.html | Shop groceries \| DayBasket | 26 | Search and filter a sample quick-commerce grocery assortment. | 61 |
+
+## Release scope and remaining limitations
+
+- This is a sandbox. No real money collection, payment processing, courier tracking or production load test.
+- Local desktop UI tested in the cloud browser; responsive rules reviewed, but actual iPhone/Android device and cross-browser tests were not possible here.
+- Security checks cover the tested sandbox paths and are not an independent penetration test or accessibility certification.
+- Windows-specific installation was not verified on a physical PC. Local HTTP and desktop browser flow were verified in the test environment.
+- Local data and any hosted data are separate environments.
+- Keep any old local-data folder backed up. Updating to v1.1 applies additive migrations; do not replace it with a blank database if you need your previous records.
+
+## Run
+
+Clone the repo, install Node.js 24 if needed, then double-click Start-DayBasket.bat. It launches localhost on port 3000. The generated local admin code appears in the terminal. Read README.md for upgrade instructions and test commands.

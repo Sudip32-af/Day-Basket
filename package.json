@@ -1,0 +1,20 @@
+{
+  "name": "daybasket-local",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node local/server.mjs",
+    "build": "node scripts/build-worker.mjs",
+    "test": "node scripts/test-commerce.mjs",
+    "test:local": "node scripts/test-local.mjs",
+    "test:upgrade": "node scripts/test-upgrade.mjs",
+    "prestart": "node scripts/build-worker.mjs",
+    "pretest": "node scripts/build-worker.mjs",
+    "pretest:local": "node scripts/build-worker.mjs",
+    "pretest:upgrade": "node scripts/build-worker.mjs"
+  }
+}
