@@ -17,9 +17,9 @@ Alternatively, open the extracted folder in VS Code, open its terminal, and run 
 - This adapter runs only on loopback. It is deliberately NOT production authentication and should never be exposed to a public network.
 
 ## Main flows
-- Customer: browse category/mega menus → search/filter → add item → change quantities → coupon → checkout with fictional information → My orders → tracking or cancellation.
+- Customer: browse category/mega menus → search/filter → add item → change quantities → coupon → checkout with fictional information and COD / Card / UPI sandbox payment selection → My orders → tracking or cancellation.
 - Administrator: sign in → dashboard → add/edit/archive product → stock movements → orders → Confirmed → Packed → Out for delivery → Delivered. Cancellation releases stock; invalid status transitions are refused. Manage coupons, delivery fees, customers, audit log, and CSV exports.
-- Real payments, real delivery, externally linked stock and actual courier integration are not included. Use synthetic test data only.
+- Card and UPI options simulate payment only; no sensitive financial details are requested. Real payments, real delivery, externally linked stock and actual courier integration are not included. Use synthetic test data only.
 
 ## Updating from the previous Windows ZIP
 

@@ -43,6 +43,19 @@ const current=ok(await req('/api/admin/products','GET',undefined,'customer1',tru
 ok(await req('/api/admin/products/milk','PUT',{...current,previous_stock:current.stock,previous_updated_at:current.updated_at,name:'New milk name'},'customer1',true));
 ok(await req('/api/admin/products/milk','PUT',{...current,previous_stock:current.stock,previous_updated_at:current.updated_at,name:'Stale milk name'},'customer1',true),409);
 const active=ok(await req('/api/catalog'));assert(!Object.hasOwn(active.products[0],'updated_at'));
+// Payment method regression: only sandbox methods are accepted. No card numbers or UPI credentials are stored.
+const paymentQuote=ok(await req('/api/quote','POST',{items:{milk:2}}));
+const paymentInput={...input,items:{milk:2},coupon:'',expected_total:paymentQuote.total};
+const methods={cod:'Demo COD • unpaid',card:'Demo Card • simulated',upi:'Demo UPI • simulated'};
+for(const [method,label] of Object.entries(methods)){
+ const v={...paymentInput,payment_method:method,request_id:'payment-qa-'+method+'-00001'};
+ const o=ok(await req('/api/orders','POST',v),201).order;assert.equal(o.payment,label);
+ assert.equal(ok(await req('/api/orders','POST',v)).order.id,o.id);
+ ok(await req('/api/orders','POST',{...v,payment_method:method==='card'?'upi':'card'}),409);
+ const adminDetail=ok(await req('/api/admin/orders/'+o.id,'GET',undefined,'customer1',true));assert.equal(adminDetail.order.payment,label);
+ assert.equal(ok(await req('/api/orders/'+o.id,'PUT',{status:'Cancelled'})).order.payment,label);
+}
+for(const method of ['bitcoin','constructor','',null,1])ok(await req('/api/orders','POST',{...paymentInput,payment_method:method,request_id:'payment-qa-invalid-0001'}),422);
 ok(await req('/api/admin/logout','POST',{},'customer1',true));
 ok(await req('/api/admin/dashboard','GET',undefined,'customer1',true),403);
 console.log('PASS '+count+' API checks including authorization, persistent orders, coupon, concurrency guards, status transitions, inventory releases, admin CRUD, reporting.');
