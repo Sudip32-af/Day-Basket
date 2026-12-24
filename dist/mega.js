@@ -19,7 +19,8 @@
  const money=n=>"₹"+Number(n).toLocaleString("en-IN");
  const shop=(d,extra={})=>{const p=new URLSearchParams(extra);if(d.category)p.set("category",d.category);return "/shop.html"+(p.size?"?"+p.toString():"")};
  const details=p=>"/product.html?id="+encodeURIComponent(p.id);
- const activeStock=p=>Number(p.stock)>0;
+ const stockKnown=p=>typeof p.stock==="number"&&Number.isFinite(p.stock);
+ const activeStock=p=>stockKnown(p)&&p.stock>0;
  const savings=p=>p.mrp>p.price?Math.round((p.mrp-p.price)/p.mrp*100):0;
  const inDept=d=>products.filter(p=>!d.category||p.category===d.category).sort((a,b)=>Number(activeStock(b))-Number(activeStock(a))||savings(b)-savings(a)||a.name.localeCompare(b.name));
  // Upgrade static fallback menus only after the live catalog is available.
@@ -39,15 +40,16 @@
   selected=i;const d=departments[i],list=inDept(d),available=list.filter(activeStock);
   deptButtons.forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
   const picks=(i?list:available.length?available:list).slice(0,4);
-  const productCards=picks.map(p=>'<a class="mega-live-product" href="'+esc(details(p))+'"><span class="mega-live-image"><img src="'+esc(p.image||"/assets/"+p.id+".webp")+'" alt=""></span><span class="mega-live-copy"><b>'+esc(p.name)+'</b><small>'+esc(p.size)+'</small><span class="mega-live-price"><strong>'+money(p.price)+'</strong>'+(p.mrp>p.price?'<del>'+money(p.mrp)+'</del>':'')+'</span>'+(!activeStock(p)?'<small class="mega-oos">Out of stock</small>':'')+'</span>'+svg("arrow")+'</a>').join("");
+  const productCards=picks.map(p=>'<a class="mega-live-product" href="'+esc(details(p))+'"><span class="mega-live-image"><img src="'+esc(p.image||"/assets/"+p.id+".webp")+'" alt=""></span><span class="mega-live-copy"><b>'+esc(p.name)+'</b><small>'+esc(p.size)+'</small><span class="mega-live-price"><strong>'+money(p.price)+'</strong>'+(p.mrp>p.price?'<del>'+money(p.mrp)+'</del>':'')+'</span>'+(!stockKnown(p)?'<small class="mega-stock-unknown">Stock not connected</small>':!activeStock(p)?'<small class="mega-oos">Out of stock</small>':'')+'</span>'+svg("arrow")+'</a>').join("");
   preview.innerHTML='<div class="mega-preview-heading"><div><span class="mega-hub-label">'+(i?"DEPARTMENT":"CURATED COLLECTION")+'</span><h2 id="mega-preview-title">'+esc(d.name)+'</h2><p>'+esc(d.subtitle)+'</p></div><a class="mega-preview-shop" href="'+esc(shop(d))+'">'+(i?"Shop all":"Browse market")+' '+svg("arrow")+'</a></div><div class="mega-hub-filters"><a href="'+esc(shop(d,{in_stock:"1"}))+'">In stock</a><a href="'+esc(shop(d,{under:"1"}))+'">Under ₹100</a><a href="'+esc(shop(d,{deals:"1"}))+'">Offers</a></div><div class="mega-preview-subtitle"><span>Featured products</span><small>'+list.length+' available in catalog</small></div><div class="mega-live-grid">'+(productCards||'<p class="mega-no-products">This department currently has no products. Explore the rest of the market.</p>')+'</div>';
   const best=available.find(p=>savings(p)>0)||available[0]||list[0];
   feature.style.setProperty("--feature-tone",d.tone);
   feature.innerHTML=best?'<span class="mega-hub-label">FEATURED FIND</span><div class="mega-feature-picture"><img src="'+esc(best.image||"/assets/"+best.id+".webp")+'" alt="'+esc(best.name)+'">'+(savings(best)>0?'<span>'+savings(best)+'% OFF</span>':'')+'</div><strong>'+esc(best.name)+'</strong><small>'+esc(best.size)+'</small><div class="mega-feature-price">'+money(best.price)+(best.mrp>best.price?' <del>'+money(best.mrp)+'</del>':'')+'</div><a class="mega-feature-cta" href="'+esc(details(best))+'">View product '+svg("arrow")+'</a>':'<span class="mega-hub-label">EXPLORE MORE</span><strong>Find your everyday essentials.</strong><a class="mega-feature-cta" href="/shop.html">Shop the market '+svg("arrow")+'</a>';
  }
  function clearTimers(){clearTimeout(openTimer);clearTimeout(closeTimer);clearTimeout(previewTimer)}
+ function fitMobileMenu(){if(!active||!matchMedia("(max-width:760px)").matches){hub.style.removeProperty("--mega-visible-height");return}const viewport=window.visualViewport;const end=(viewport?.offsetTop||0)+(viewport?.height||window.innerHeight);const bottom=document.querySelector(".mobile-bottom");const bottomStyle=bottom?getComputedStyle(bottom):null;const reserved=bottomStyle?.position==="fixed"&&bottomStyle.display!=="none"?bottom.getBoundingClientRect().height:0;const room=Math.max(120,Math.floor(end-bar.getBoundingClientRect().bottom-reserved-9));hub.style.setProperty("--mega-visible-height",room+"px")}
  function close(restore=false){const prior=active;clearTimers();active=null;pinned=false;hub.hidden=true;bar.classList.remove("mega-open");toggles.forEach(b=>b.setAttribute("aria-expanded","false"));if(restore)prior?.focus({preventScroll:true})}
- function open(button,lock=false){clearTimers();active=button;pinned=lock;hub.hidden=false;bar.classList.add("mega-open");toggles.forEach(b=>b.setAttribute("aria-expanded",String(b===button)));let i=toggles.indexOf(button);if(i===0&&currentCategory){const idx=departments.findIndex(d=>d.category===currentCategory);if(idx>=0)i=idx}render(Math.max(0,i));}
+ function open(button,lock=false){clearTimers();active=button;pinned=lock;hub.hidden=false;bar.classList.add("mega-open");toggles.forEach(b=>b.setAttribute("aria-expanded",String(b===button)));let i=toggles.indexOf(button);if(i===0&&currentCategory){const idx=departments.findIndex(d=>d.category===currentCategory);if(idx>=0)i=idx}render(Math.max(0,i));fitMobileMenu();hub.querySelector(".mega-hub-body").scrollTop=0;}
  function delayedClose(){clearTimeout(openTimer);clearTimeout(closeTimer);closeTimer=setTimeout(()=>{if(!pinned&&!hub.contains(document.activeElement)&&!bar.matches(":hover"))close()},300)}
  toggles.forEach((b,i)=>{
   b.addEventListener("pointerenter",e=>{if(!desktop()||e.pointerType!=="mouse")return;clearTimers();if(active===b)return;openTimer=setTimeout(()=>open(b,false),active?115:170)});
@@ -68,5 +70,5 @@
  document.addEventListener("click",e=>{if(!bar.contains(e.target)&&active)close()});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&active){e.preventDefault();close(true)}});
  bar.addEventListener("focusout",()=>setTimeout(()=>{if(active&&!bar.contains(document.activeElement)&&!bar.matches(":hover"))close()},0));
- window.addEventListener("resize",()=>{if(active)close()});
+ window.addEventListener("resize",fitMobileMenu);window.visualViewport?.addEventListener("resize",fitMobileMenu);window.visualViewport?.addEventListener("scroll",fitMobileMenu);window.addEventListener("scroll",fitMobileMenu,{passive:true});
 })();
