@@ -1,4 +1,4 @@
-# DayBasket v1.5 – QA-reviewed local development package
+# DayBasket v1.5.1 – QA-reviewed local development package
 
 This is a standalone local copy of DayBasket's navy/coral ecommerce storefront, admin console and commerce API. No cloud access, account connection, hosted admin password, npm installation or third-party payment/courier setup is needed.
 
@@ -54,3 +54,8 @@ The storefront and admin console use responsive phone, tablet and desktop layout
 
 ## Netlify deployment (online demo)
 The Git-linked Netlify build runs `npm run build:netlify`. A serverless function serves `/api/*` and `/catalog.js` using the same commerce Worker and a private SQLite snapshot persisted in Netlify Blobs. Strong reads and conditional writes prevent lost updates. It is a bounded demo database (4 MiB), not a high-traffic production architecture. The online store is separate from localhost and the managed Site database. Browser order history is linked to a secure guest cookie, not a cross-device customer account. Admin credentials are salted/hashed in the private database; a one-time activation token is used only to set the first password. No real payments, deliveries, or real personal details. Free-plan use is subject to Netlify limits and credits.
+
+## v1.5.1 QA fixes
+- Delivery-area changes now synchronize across same-origin browser tabs. Checkout preserves entered address fields and requires review before ordering after an external location change. An in-flight order retains its submitted location.
+- Orders, products, inventory and customers CSV exports match the visible search/filter. Orders CSV labels its timestamps UTC; the admin screen labels local time. Recent-record limits are disclosed; CSV is not a full data backup.
+- Zero-fee or zero-threshold delivery displays free delivery on all baskets, without misleading threshold progress. The existing server totals and independent coupon minimum are unchanged.

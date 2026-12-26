@@ -63,3 +63,17 @@ All fixes are in the v1.1 local release. The preview database was deliberately s
 ## Run
 
 Clone the repo, install Node.js 24 if needed, then double-click Start-DayBasket.bat. It launches localhost on port 3000. The generated local admin code appears in the terminal. Read README.md for upgrade instructions and test commands.
+
+## 2026-12-27 — v1.5.1 exploratory QA and retest
+
+Tested the v1.5.0 GitHub main source and live Netlify read-only routes, then tested fixes in a separate local SQLite database with fictional orders. No live records or delivery settings were modified.
+
+| ID | Severity | Reproduction | Original result | Fixed result |
+|---|---|---|---|---|
+| DB-QA-01 | High | Open checkout and storefront in same-origin tabs. Change Kolkata to Delhi in storefront and add an item. | Checkout shows Kolkata while basket syncs and saved location is Delhi. | Checkout shows Delhi, keeps entered address and blocks the first submit for delivery-address review. No order created before review. |
+| DB-QA-02 | Medium | Place three test orders with mixed statuses, filter Placed and export CSV. | One visible order but three rows in CSV. | One visible order and one CSV row; zero-result export is header-only. UTC timestamps explicitly labeled. Products/inventory/customer searches also use the visible filter. |
+| DB-QA-03 | Medium | Set delivery fee to ₹0 and threshold to ₹499; add a ₹45 item. | Drawer asks to add ₹454 for free delivery, but actual charge is FREE. | Home and drawer indicate free delivery on all baskets without progress bar; charge remains correct. |
+
+Retest: 34/34 browser and API-backed flow scenarios passed including 99 rendered viewport checks (320–1920 px; 77 public/login and 22 authenticated admin). 81 core API checks, 24 Netlify adapter checks, local HTTP concurrency/persistence, migration, password-reset and 16 static WebP checks passed. Inventory test: 20 → 70 persisted, +50 history row. COD/card/UPI remain sandbox; no real payments or delivery. Live pre-fix smoke: 7 pages, 3 public endpoints, 16 images returned 200; 3 protected APIs denied anonymous access (403); invalid page returned 404. Live admin login and live order writes were not repeated during this pass.
+
+Remaining demo limits: guest history is browser-cookie scoped, no payment gateway or courier integration, notification centre not implemented, online Blob SQLite database capped at 4 MiB. Orders/customer views are limited to latest 500 records and movement history to latest 200 across SKUs. Export is not a full backup. Physical iOS/Android device certification, penetration testing and production load testing are outside this pass.
