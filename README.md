@@ -1,4 +1,4 @@
-# DayBasket v1.5.1 – QA-reviewed local development package
+# DayBasket v1.6.0 – QA-reviewed local development package
 
 This is a standalone local copy of DayBasket's navy/coral ecommerce storefront, admin console and commerce API. No cloud access, account connection, hosted admin password, npm installation or third-party payment/courier setup is needed.
 
@@ -59,3 +59,8 @@ The Git-linked Netlify build runs `npm run build:netlify`. A serverless function
 - Delivery-area changes now synchronize across same-origin browser tabs. Checkout preserves entered address fields and requires review before ordering after an external location change. An in-flight order retains its submitted location.
 - Orders, products, inventory and customers CSV exports match the visible search/filter. Orders CSV labels its timestamps UTC; the admin screen labels local time. Recent-record limits are disclosed; CSV is not a full data backup.
 - Zero-fee or zero-threshold delivery displays free delivery on all baskets, without misleading threshold progress. The existing server totals and independent coupon minimum are unchanged.
+
+## v1.6.0 notifications and integration preparation
+- Open the bell on the storefront or admin console. Customer notifications cover Placed, Confirmed, Packed, Out for delivery, Delivered and Cancelled. Admin receives new orders, cancellations, low stock (crossing 10) and out-of-stock alerts. All/Unread, Mark as read, Mark all as read and linked orders/products are database-backed. Admin alerts refresh while the console is visible. Customer alerts refresh on navigation, focus and manual refresh. Existing orders are preserved; notifications start on future events after migration.
+- Admin → Integrations shows readiness. Razorpay and Borzo server-only adapters are mock-tested, not connected to accounts; checkout and delivery are still demo. No provider requests are made by the site. See [INTEGRATIONS.md](INTEGRATIONS.md) for the remaining activation requirements and security design.
+- `npm.cmd run test:notifications` runs isolated online-adapter notification tests; `npm.cmd run test:integrations` runs provider mocks and configuration checks.

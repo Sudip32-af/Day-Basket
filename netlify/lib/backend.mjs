@@ -54,13 +54,13 @@ function decorate(response,visitor,serverSecret){
  if(visitor.fresh)headers.append('Set-Cookie',visitorCookie(visitor.token+'.'+hmac(serverSecret,'visitor:'+visitor.token)));
  return new Response(response.body,{status:response.status,headers});
 }
-async function serve(db,dirty,request,raw,clientIp,verifier){
+async function serve(db,dirty,request,raw,clientIp,verifier,integrationStatus){
  const meta=initialize(db,dirty),url=new URL(request.url),path=url.pathname,method=request.method;
  const visitor=readVisitor(request.headers.get('cookie'),meta.serverSecret);
  const headers=new Headers(request.headers);for(const k of [...headers.keys()])if(k.toLowerCase().startsWith('oai-authenticated-'))headers.delete(k);
  headers.delete('x-daybasket-local-account');
  headers.set('oai-authenticated-user-id','web-'+hash(visitor.token));headers.set('oai-authenticated-user-full-name','Browser guest');
- const env={DB:makeAdapter(db,dirty),ADMIN_USERNAME:'admin',ADMIN_PASSWORD:meta.serverSecret};
+ const env={DB:makeAdapter(db,dirty),ADMIN_USERNAME:'admin',ADMIN_PASSWORD:meta.serverSecret,INTEGRATION_STATUS:integrationStatus};
  let result;
  try{
   if(path==='/api/admin/setup'&&method==='POST'){
@@ -96,7 +96,7 @@ async function serve(db,dirty,request,raw,clientIp,verifier){
  }catch(e){result=json({message:e.status?e.message:'Service temporarily unavailable.'},e.status||503)}
  return decorate(result,visitor,meta.serverSecret);
 }
-export function createBackend(store,{verifier=setupVerifier}={}){
+export function createBackend(store,{verifier=setupVerifier,integrationStatus={}}={}){
  return async(request,context={})=>{
   const url=new URL(request.url),method=request.method;
   if(!(url.pathname==='/catalog.js'||url.pathname.startsWith('/api/')))return json({message:'Not found.'},404);
@@ -108,7 +108,7 @@ export function createBackend(store,{verifier=setupVerifier}={}){
    try{
     const entry=await store.getWithMetadata(DB_KEY,{type:'arrayBuffer',consistency:'strong'});
     if(entry){const bytes=Buffer.from(entry.data);if(bytes.length>MAX_BYTES)throw problem(507,'Demo database limit reached. Contact the administrator.');writeFileSync(path,bytes);if(!entry.etag)throw Error('Missing database version')}
-    db=new DatabaseSync(path);const result=await serve(db,()=>{modified=true},request,raw,context.ip||'unknown',verifier);
+    db=new DatabaseSync(path);const result=await serve(db,()=>{modified=true},request,raw,context.ip||'unknown',verifier,integrationStatus);
     db.close();db=null;
     if(modified||!entry){
      const bytes=readFileSync(path);if(bytes.length>MAX_BYTES) return json({message:'Demo database limit reached. No changes were saved.'},507);
