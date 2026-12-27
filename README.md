@@ -82,3 +82,7 @@ Manual PIN, GPS and the opt-in demonstration map need no Google API key. Google 
 
 ### Install on Android or iPhone (free PWA)
 Open the live HTTPS site at https://day-basket.netlify.app/ and choose **Install app** near the bottom of the homepage. Android Chrome uses Install app/Add to Home screen; iPhone Safari uses Share → Add to Home Screen → Open as Web App (if offered) → Add. The navy/coral DayBasket icon launches a standalone web app, with the same live online catalog, backend and admin database. This is a PWA, not an APK or App Store release. Browser/standalone storage and guest identities can differ, so order history and saved addresses are not guaranteed to synchronize across devices. No push notifications are configured; existing in-app notifications work while connected. Internet is required to browse current stock, place an order or retrieve order history. The service worker caches only an anonymous offline screen, never API, catalog, admin or customer data. The local loopback version can be tested in a browser supporting service workers; mobile devices must use the HTTPS live deployment.
+
+## Mobile downloads
+- [Android signed APK v1.7.0](https://raw.githubusercontent.com/Sudip32-af/Day-Basket/main/android/release/DayBasket_v1.7.0_Android.apk) — [Android build source and verification](android/README.md).
+- [iPhone/iPad free PWA and installation instructions](ios/README.md) — not an IPA or App Store submission.
