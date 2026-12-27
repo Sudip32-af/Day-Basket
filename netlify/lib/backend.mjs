@@ -60,7 +60,7 @@ async function serve(db,dirty,request,raw,clientIp,verifier,integrationStatus){
  const headers=new Headers(request.headers);for(const k of [...headers.keys()])if(k.toLowerCase().startsWith('oai-authenticated-'))headers.delete(k);
  headers.delete('x-daybasket-local-account');
  headers.set('oai-authenticated-user-id','web-'+hash(visitor.token));headers.set('oai-authenticated-user-full-name','Browser guest');
- const env={DB:makeAdapter(db,dirty),ADMIN_USERNAME:'admin',ADMIN_PASSWORD:meta.serverSecret,INTEGRATION_STATUS:integrationStatus};
+ const env={DB:makeAdapter(db,dirty),ADMIN_USERNAME:'admin',ADMIN_PASSWORD:meta.serverSecret,INTEGRATION_STATUS:integrationStatus,GOOGLE_MAPS_BROWSER_KEY:process.env.GOOGLE_MAPS_BROWSER_KEY};
  let result;
  try{
   if(path==='/api/admin/setup'&&method==='POST'){

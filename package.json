@@ -1,6 +1,6 @@
 {
   "name": "daybasket-local",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -24,7 +24,11 @@
     "pretest:netlify": "node scripts/build-netlify.mjs",
     "test:notifications": "node scripts/test-notifications.mjs",
     "pretest:notifications": "node scripts/build-netlify.mjs",
-    "test:integrations": "node --test scripts/test-razorpay.mjs && node scripts/test-borzo.mjs && node scripts/test-integration-status.mjs"
+    "test:integrations": "node --test scripts/test-razorpay.mjs && node scripts/test-borzo.mjs && node scripts/test-integration-status.mjs",
+    "pretest:location": "node scripts/build-netlify.mjs",
+    "test:location": "node scripts/test-location.mjs",
+    "pretest:pwa": "node scripts/build-worker.mjs",
+    "test:pwa": "node scripts/test-pwa.mjs"
   },
   "dependencies": {
     "@netlify/blobs": "11.1.15"

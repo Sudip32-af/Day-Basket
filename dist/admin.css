@@ -50,3 +50,12 @@ dialog{max-height:min(90dvh,900px);overscroll-behavior:contain;overflow:auto}
 .notification-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.notification-toolbar div{display:flex;gap:7px}.notification-toolbar [aria-pressed=true]{background:#243b5a;color:#fff;border-color:#243b5a}.admin-notification-list{display:grid;gap:10px;margin:16px 0}.admin-notification{padding:15px;border:1px solid var(--border);border-radius:12px;background:#fff}.admin-notification-new{background:#faf0e9;border-color:#edc3b4}.admin-notification-head{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;color:#657187;font-size:12px}.admin-notification-head span{color:#93533f;font-weight:750;letter-spacing:.05em}.admin-notification h3{margin:6px 0 4px;font-size:17px}.admin-notification p{margin:0}.admin-notification-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}.admin-notification-actions span{font-size:13px;color:#657187}.admin-notification-actions button,.notification-toolbar button{min-height:40px}.topbar #admin-notification-bell.active{background:#f8e8df}
 
 .integration-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}.integration-card h2{margin:5px 0;font-size:23px}.integration-card h3{font-size:16px;margin:14px 0 6px}.integration-card ul{padding-left:20px;font-size:14px;color:#526079}.integration-card p{font-size:14px}.integration-state{display:inline-block;background:#fae8df;color:#853d2c;padding:6px 10px;border-radius:8px;font-weight:750}.integration-card a{display:inline-block;margin-top:8px;font-size:14px;font-weight:650}.integration-grid+ .notice{margin-top:16px}
+
+/* Delivery-zone settings */
+.zone-intro{padding:12px 14px;background:#f4f7fc;border:1px solid #dce3ef;border-radius:10px;margin-bottom:14px}
+.zone-intro p{margin:5px 0 0;line-height:1.5}
+.zone-toggle{display:flex;align-items:center;gap:9px;font-weight:650;margin:0 0 14px;font-size:13px}
+.zone-toggle input{width:17px;height:17px;accent-color:#e36d5c}
+.zone-pins{display:grid;gap:5px;font-size:13px;font-weight:650;margin:12px 0}
+.zone-pins textarea{width:100%;min-height:72px;resize:vertical;padding:10px;border-radius:8px;border:1px solid #d5dfea;font:inherit;font-weight:400}
+.zone-pins small{font-size:12px;font-weight:400;color:#68768a}

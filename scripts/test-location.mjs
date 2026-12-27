@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {createBackend} from '../netlify/lib/backend.mjs';
+const token='location-fixture-activation-token',password='location-fixture-password-1234';
+const verifier=createHash('sha256').update(token).digest('hex');
+class Store{entry=null;revision=0;async getWithMetadata(){return this.entry?{data:this.entry.data.slice(0),etag:this.entry.etag}:null}async set(key,data,o){if(o.onlyIfNew&&this.entry||o.onlyIfMatch&&o.onlyIfMatch!==this.entry?.etag)return{modified:false};this.entry={data:data.slice(0),etag:String(++this.revision)};return{modified:true}}}
+const store=new Store();let backend=createBackend(store,{verifier}),count=0;const admin={},customer1={},customer2={};
+async function call(session,path,method='GET',data,extra={}){const headers=new Headers(extra);if(session.cookie)headers.set('cookie',session.cookie);if(data!==undefined)headers.set('content-type','application/json');const r=await backend(new Request('https://day-basket.netlify.app'+path,{method,headers,...(data===undefined?{}:{body:JSON.stringify(data)})}),{ip:'203.0.113.10'});const cookies=new Map((session.cookie||'').split('; ').filter(Boolean).map(x=>[x.split('=')[0],x]));for(const c of r.headers.getSetCookie()){const pair=c.split(';')[0],name=pair.split('=')[0];if(pair.endsWith('='))cookies.delete(name);else cookies.set(name,pair)}session.cookie=[...cookies.values()].join('; ');return {status:r.status,data:await r.json()}}
+function check(r,status=200){assert.equal(r.status,status,JSON.stringify(r.data));count++;return r.data}
+
+const setup=check(await call(admin,'/api/catalog'));assert.equal(setup.config.delivery_zone.enabled,false);
+const guestConfig=check(await call(customer1,'/api/catalog'));assert.deepEqual(guestConfig.config.delivery_zone,setup.config.delivery_zone);
+check(await call(customer2,'/api/catalog'));check(await call(admin,'/api/admin/setup','POST',{token,password}),201);
+check(await call(admin,'/api/admin/login','POST',{username:'admin',password}));
+const z={...setup.config.delivery_zone,enabled:true,fee_per_km:5};
+const centre={city:'Kolkata',pin:'700001',latitude:z.latitude,longitude:z.longitude};
+const verify=async(location,expected)=>{const r=check(await call(customer1,'/api/serviceability','POST',location));assert.equal(r.serviceable,expected,JSON.stringify(r));return r};
+assert.equal((await verify({city:'Delhi',pin:'110001'},true)).zone,null);
+check(await call(customer1,'/api/admin/delivery-zone','PUT',z),403);
+check(await call(admin,'/api/admin/delivery-zone','PUT',z,{origin:'https://wrong.example'}),403);
+for(const patch of [{enabled:'true'},{name:''},{city:'NotACity'},{pins:[]},{pins:['000000']},{pins:['700001','invalid']},{latitude:100},{longitude:181},{radius_km:-1},{radius_km:101},{fee_per_km:1.2},{fee_per_km:-5},{radius_km:0,fee_per_km:5}])check(await call(admin,'/api/admin/delivery-zone','PUT',{...z,...patch}),422);
+check(await call(admin,'/api/admin/delivery-zone','PUT',z));
+assert.deepEqual(check(await call(customer1,'/api/catalog')).config.delivery_zone,z);
+assert.deepEqual(check(await call(admin,'/api/admin/settings')).delivery_zone,z);
+assert.equal((await verify(centre,true)).distance_km,0);
+const near={...centre,latitude:Number((z.latitude+.01).toFixed(6))};
+const nearCheck=await verify(near,true);assert.equal(nearCheck.distance_km,1.11);assert.equal(nearCheck.surcharge,6);
+await verify({...centre,pin:'700012'},true);
+await verify({...centre,city:'Delhi',pin:'110001'},false);
+await verify({...centre,pin:'700999'},false);
+await verify({...centre,latitude:z.latitude+1},false);
+await verify({city:centre.city,pin:centre.pin},false);
+await verify({...centre,latitude:null},false);
+await verify({...centre,longitude:'88.3639'},false);
+await verify({...centre,pin:'000000'},false);
+check(await call(customer1,'/api/serviceability','POST',centre,{origin:'https://wrong.example'}),403);
+const items={bananas:1};
+check(await call(customer1,'/api/quote','POST',{items}),422);
+check(await call(customer1,'/api/quote','POST',{items,...centre,pin:'700999'}),422);
+const quote=check(await call(customer1,'/api/quote','POST',{items,...near}));assert.equal(quote.delivery,31);
+const free=check(await call(customer1,'/api/quote','POST',{items:{rice:4},...near}));assert.equal(free.delivery,0);
+const payload={items,...near,name:'Synthetic QA',phone:'+12025550100',address:'Example test apartment',payment_method:'cod',expected_total:quote.total,request_id:'location-test-order-0001'};
+check(await call(customer1,'/api/orders','POST',{...payload,pin:'700999'}),422);
+check(await call(customer1,'/api/orders','POST',{...payload,latitude:z.latitude+1}),422);
+check(await call(customer1,'/api/orders','POST',{...payload,expected_total:1}),409);
+const beforeStock=check(await call(customer1,'/api/catalog')).products.find(p=>p.id==='bananas').stock;
+const order=check(await call(customer1,'/api/orders','POST',payload),201).order;assert.deepEqual(order.location,{latitude:near.latitude,longitude:near.longitude,distance_km:1.11,zone:z.name});
+assert.equal(check(await call(customer1,'/api/orders','POST',payload)).order.id,order.id);
+assert.equal(check(await call(customer1,'/api/catalog')).products.find(p=>p.id==='bananas').stock,beforeStock-1);
+check(await call(customer1,'/api/orders','POST',{...payload,latitude:near.latitude+.01}),409);
+check(await call(customer2,'/api/orders/'+order.id),404);
+check(await call(customer2,'/api/admin/orders/'+order.id),403);
+assert.deepEqual(check(await call(admin,'/api/admin/orders/'+order.id)).order.location,order.location);
+assert.deepEqual(check(await call(customer1,'/api/orders/'+order.id)).order.location,order.location);
+check(await call(customer1,'/api/orders/'+order.id,'PUT',{status:'Cancelled'}));assert.equal(check(await call(customer1,'/api/catalog')).products.find(p=>p.id==='bananas').stock,beforeStock);
+check(await call(admin,'/api/admin/delivery-zone','PUT',{...z,radius_km:0,fee_per_km:0}));
+await verify({city:centre.city,pin:centre.pin},true);
+check(await call(admin,'/api/admin/delivery-zone','PUT',{...z,enabled:false}));
+assert.equal((await verify({city:'Pune',pin:'411001'},true)).zone,null);
+backend=createBackend(store,{verifier});
+assert.equal(check(await call(customer1,'/api/catalog')).config.delivery_zone.enabled,false);
+assert.equal(check(await call(customer1,'/api/orders/'+order.id)).order.location.zone,z.name);
+const oldKey=process.env.GOOGLE_MAPS_BROWSER_KEY;delete process.env.GOOGLE_MAPS_BROWSER_KEY;
+try{assert.equal(check(await call(customer1,'/api/maps-config')).google_browser_key,null);process.env.GOOGLE_MAPS_BROWSER_KEY='should-not-expose-server-secret';assert.equal(check(await call(customer1,'/api/maps-config')).google_browser_key,null);process.env.GOOGLE_MAPS_BROWSER_KEY='AIzaTEST_ONLY_NOT_A_REAL_BROWSER_KEY';assert.equal(check(await call(customer1,'/api/maps-config')).google_browser_key,'AIzaTEST_ONLY_NOT_A_REAL_BROWSER_KEY')}finally{if(oldKey===undefined)delete process.env.GOOGLE_MAPS_BROWSER_KEY;else process.env.GOOGLE_MAPS_BROWSER_KEY=oldKey}
+console.log('PASS '+count+' delivery location API checks (isolated Netlify storage; no external provider calls).');

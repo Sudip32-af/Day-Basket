@@ -44,7 +44,7 @@ const password=(process.env.DAYBASKET_ADMIN_CODE||readFileSync(passwordFile,'utf
 if(password.length<12||password.length>200)throw Error('Local admin password must contain 12–200 characters.');
 const username=(process.env.DAYBASKET_ADMIN_USERNAME||'admin').trim().toLowerCase();
 if(!/^[a-z0-9][a-z0-9._-]{1,99}$/.test(username))throw Error('Invalid local admin login ID.');
-const env={DB:new LocalDB(),ADMIN_USERNAME:username,ADMIN_PASSWORD:password};
+const env={DB:new LocalDB(),ADMIN_USERNAME:username,ADMIN_PASSWORD:password,GOOGLE_MAPS_BROWSER_KEY:process.env.GOOGLE_MAPS_BROWSER_KEY};
 const validHost=new Set([host+':'+port,'localhost:'+port]);
 if(process.env.DAYBASKET_PREVIEW==='1'){validHost.add('127.0.0.1:4173');validHost.add('localhost:4173')}
 const identities={qa1:{name:'Local QA Customer 1',email:'customer1@example.invalid'},qa2:{name:'Local QA Customer 2',email:'customer2@example.invalid'}};

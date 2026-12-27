@@ -386,3 +386,39 @@ html.netlify-host{--hosting-badge-space:58px}
 .notification-dialog::backdrop{background:#18284066}.notification-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--border)}.notification-tabs{display:flex;gap:5px;margin-right:auto}.notification-tabs button{border:1px solid var(--border);border-radius:8px;padding:8px 12px;background:#fff;color:#243b5a;font-size:13px}.notification-tabs button[aria-pressed=true]{background:#243b5a;color:white;border-color:#243b5a}.notification-status,.notification-note{margin:12px 20px;color:#657187;font-size:13px}.notification-list{display:grid;gap:8px;padding:0 20px 12px}.notification-card{padding:14px;border:1px solid var(--border);border-radius:12px}.notification-unread{background:#f9eee8;border-color:#e9c1b3}.notification-card-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#657187;font-size:11px}.notification-kind{color:#87533f;font-weight:800;letter-spacing:.05em}.notification-card h3{margin:5px 0 2px;font-size:16px}.notification-card p{margin:0;font-size:14px}.notification-actions{display:flex;gap:14px;align-items:center;margin-top:8px;font-size:13px}.notification-empty{text-align:center;padding:25px 8px}.notification-empty p{color:#657187}.notification-actions button,.notification-tools button{min-height:40px}
 @media(min-width:761px) and (max-width:1024px){.header .nav{grid-template-columns:auto minmax(120px,1fr) auto auto auto auto}.nav .notification-trigger{grid-column:5;grid-row:1}.nav .cart-trigger{grid-column:6;grid-row:1}}
 @media(max-width:760px){.nav .search-form{grid-column:1/-1;grid-row:2;width:calc(100% - 52px);min-width:0;justify-self:start}.nav .notification-trigger{grid-column:2;grid-row:2;justify-self:end}.notification-dialog .drawer-head{padding:13px 16px}.notification-tools{padding:10px 12px;gap:6px}.notification-list{padding-inline:12px}.notification-status,.notification-note{margin-inline:12px}}
+
+/* Delivery location: mobile-first picker, clear opt-in for GPS and external map tiles. */
+.location-dialog{width:min(580px,95vw);max-height:94dvh}
+.location-dialog .drawer-head{padding:16px 22px}
+.location-dialog .location-body{max-height:calc(94dvh - 84px);padding:16px 22px 24px;overflow:auto}
+.location-body .loc-intro,.location-body .loc-help{font-size:12px;line-height:1.5;margin:0 0 9px;color:#64748b}
+.loc-buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px}.loc-buttons .button{padding:10px 7px;font-size:13px;min-height:44px}
+.loc-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.location-body label{display:block;font-size:13px;font-weight:650;margin:7px 0 5px;color:var(--ink)}
+.location-body form input,.location-body form select,.location-body textarea{width:100%;min-width:0;margin:0 0 10px;padding:10px 11px;border:1px solid #d3dce7;border-radius:9px;background:white;font:inherit;color:var(--ink);min-height:43px}
+.location-body textarea{resize:vertical;min-height:64px}
+.loc-save-wrap{padding-top:22px}.location-body .loc-check{display:flex;align-items:center;gap:8px;font-weight:600;font-size:12px;margin:0}.location-body .loc-check input{width:16px;min-height:16px;margin:0;accent-color:#e36d5c}.loc-save-wrap small{font-size:11px;color:#68768a}
+#loc-map-controls{border:1px solid #dce3ed;border-radius:11px;padding:10px;margin:5px 0 12px}#loc-map-controls summary{font-size:13px;font-weight:700;cursor:pointer;color:#223653}
+#loc-map{margin-top:9px}.loc-map-viewport{height:195px;overflow:hidden;position:relative;border:1px solid #dce3ed;border-radius:9px;background:#eef2f6;cursor:crosshair;touch-action:manipulation}
+#loc-map-tiles{position:absolute;inset:0;pointer-events:none}#loc-map-tiles img{position:absolute;display:block;max-width:none;width:256px;height:256px;object-fit:contain}
+#loc-map-marker{position:absolute;transform:translate(-50%,-50%);background:#e26c5a;color:white;border:2px solid white;box-shadow:0 1px 7px #182c4a77;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-size:13px;pointer-events:none}#loc-map-marker[hidden]{display:none}
+.loc-map-attribution{position:absolute;bottom:0;right:0;padding:3px 5px;background:#fffffff0;font-size:10px;color:#223653;cursor:default}.loc-map-attribution a{text-decoration:underline;color:#223653}
+.loc-map-tools{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0}.loc-map-tools button{border:1px solid #dbe3ee;background:white;border-radius:7px;padding:6px 8px;min-height:36px;min-width:36px;color:#223653;cursor:pointer}
+.loc-zone-result{font-size:12px;font-weight:600;line-height:1.5;border:1px solid #dce3ed;border-radius:9px;background:#f4f7fb;padding:9px 12px;margin:6px 0 9px;color:#223653}.loc-zone-result:empty{display:none}.loc-zone-result.loc-unavailable{border-color:#edc2ba;background:#fff3f0;color:#9b493c}
+.location-body #location-error{margin:3px 0 9px}.location-body #location-error:empty{display:none}.loc-clear{display:block;margin:13px auto 0}
+.loc-address-book{margin:10px 0 12px;border:1px solid #dce3ed;border-radius:10px;padding:10px}.loc-address-book h3{font-size:14px;margin:0 0 7px}.loc-saved-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #e6eaf0}.loc-saved-row div{flex:1;min-width:0}.loc-saved-row strong,.loc-saved-row small{display:block;overflow-wrap:anywhere;font-size:12px}.loc-saved-row small{font-weight:400;color:#64748b}.loc-remove{color:#9c4741}
+#loc-google-widget gmp-place-autocomplete{display:block;margin:8px 0;width:100%;color-scheme:light}
+@media(max-width:380px){.location-dialog .location-body{padding:12px 12px 20px}.location-dialog .drawer-head{padding:12px}.loc-grid{gap:8px}.loc-buttons .button{font-size:11px}.loc-save-wrap{padding-top:19px}.loc-saved-row{gap:6px}}
+
+/* App installation UI, non-obstructive in responsive layouts. */
+.pwa-install-card{max-width:1240px;width:calc(100% - 2*clamp(16px,4vw,48px));margin:28px auto 35px;display:flex;align-items:center;gap:16px;padding:16px 22px;background:#f1f4f9;border:1px solid #dce2ed;border-radius:15px;color:#182840}
+.pwa-install-card[hidden],.pwa-footer[hidden]{display:none}
+.pwa-install-card img,.pwa-intro img{border-radius:13px;flex-shrink:0}
+.pwa-install-card div{flex:1;min-width:0}.pwa-install-card strong{font-size:17px}.pwa-install-card p{font-size:13px;color:#566478;margin:4px 0 0}
+.pwa-install-card .button{white-space:nowrap;min-height:44px}.pwa-intro{display:flex;gap:14px;align-items:center;margin-bottom:15px}.pwa-intro p{margin:0}
+.pwa-steps h3{font-size:15px;margin:12px 0 5px}.pwa-steps ol{font-size:13px;line-height:1.6;color:#526176;padding-left:22px;margin:0 0 12px}
+.pwa-dialog .icon-button{font-size:24px;line-height:1}
+@media(max-width:550px){.pwa-install-card{padding:14px;display:grid;grid-template-columns:48px 1fr;gap:10px}.pwa-install-card img{width:48px;height:48px}.pwa-install-card .button{grid-column:1/-1}}
+.location-dialog[open]{display:flex;flex-direction:column;overflow:hidden}
+.location-dialog .drawer-head{flex:none}
+.location-dialog .location-body{max-height:none;min-height:0;flex:1;overflow:auto}
