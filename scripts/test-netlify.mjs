@@ -37,6 +37,10 @@ const foreign=ok(await call('/api/orders','GET',null,''));assert.equal(foreign.o
 const ours=ok(await call('/api/orders'));assert.equal(ours.orders[0].id,order.id);
 ok(await call('/api/admin/orders/'+order.id,'PUT',{status:'Confirmed'}));
 const orderAdmin=ok(await call('/api/admin/orders/'+order.id));assert.equal(orderAdmin.order.status,'Confirmed');
+const concurrentCancels=await Promise.all([call('/api/admin/orders/'+order.id,'PUT',{status:'Cancelled',expected_status:'Confirmed'}),call('/api/admin/orders/'+order.id,'PUT',{status:'Cancelled',expected_status:'Confirmed'})]);
+assert.deepEqual(concurrentCancels.map(x=>x.res.status).sort(),[200,409]);count+=2;
+const cancelled=ok(await call('/api/admin/orders/'+order.id));assert.equal(cancelled.order.events.filter(e=>e.status==='Cancelled').length,1);assert.equal(cancelled.order.status,'Cancelled');assert.deepEqual(cancelled.next,[]);
+assert.equal(ok(await call('/api/catalog')).products.find(p=>p.id==='bananas').stock,40);
 ok(await call('/api/admin/logout','POST',{}));ok(await call('/api/admin/dashboard'),403);
 ok(await call('/api/admin/login','POST',{username:'admin',password:pass},'',{'Origin':'https://example.invalid'}),403);
 console.log('PASS '+count+' Netlify backend checks including one-time setup, password, spoof rejection, persistence, atomic checkout idempotency, customer isolation and admin logout.');

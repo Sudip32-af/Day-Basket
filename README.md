@@ -1,4 +1,4 @@
-# DayBasket v1.8.0 – QA-reviewed local development package
+# DayBasket v1.8.1 – QA-reviewed local development package
 
 This is a standalone local copy of DayBasket's navy/coral ecommerce storefront, admin console and commerce API. No cloud access, account connection, hosted admin password, npm installation or third-party payment/courier setup is needed.
 
@@ -89,3 +89,6 @@ Open the live HTTPS site at https://day-basket.netlify.app/ and choose **Install
 
 ## v1.8.0 DayBasket Originals — differentiated demo catalog
 12 regional cook-at-home ingredient kit concepts complement the 16 original grocery products. The new category is discoverable from the home shelf, mega menu, search, Shop filter and admin product/inventory console. All kits have original illustrative AI-generated images, demo price and independent stock. The additive migration inserts only missing Originals SKUs in already-initialized databases and never replaces existing product records, stock, orders or credentials. Bundles have their own stock; component-level ingredient inventory is not implemented. Exact comparable competitor kit listings were not located in the sampled public catalog searches; availability varies by PIN/date, and exclusivity is not asserted. No supplier, real availability, nutritional or food safety claims are verified. See CATALOG_RESEARCH.md. The shared web app/PWA and existing native wrappers use the same online catalog after deployment; no new APK or IPA build.
+
+## v1.8.1 — order list quick status update
+Admin → Orders now includes a current-status dropdown in each row. Selecting an allowed next status opens a review dialog with order ID, customer/city, status change, ordered-item snapshots, quantities, unit prices, delivery, discount and total. Go back/close performs no write; Confirm submits the exact reviewed status and expected prior state. Delivered/Cancelled are read-only. The full View action remains available and pinned at the right of the scrollable table. Search/status filters are preserved after updating; stock, notifications, timelines, audit and allowed fulfillment rules continue through the existing server transition. Stale reviews are rejected rather than applying an unintended change. No new APK/IPA.

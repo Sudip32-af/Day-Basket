@@ -72,6 +72,24 @@ for(const product of originals){
  ok(await req('/api/orders/'+placed.id,'PUT',{status:'Cancelled'}));
  assert.equal(ok(await req('/api/catalog')).products.find(p=>p.id===product.id).stock,product.stock);
 }
+// Inline status review uses the same transition rules and checks the reviewed status.
+const quickQuote=ok(await req('/api/quote','POST',{items:{'db-original-shukto-kit':2}}));
+const quickBefore=ok(await req('/api/catalog')).products.find(p=>p.id==='db-original-shukto-kit').stock;
+const quickOrder=ok(await req('/api/orders','POST',{...input,items:{'db-original-shukto-kit':2},coupon:'',expected_total:quickQuote.total,request_id:'quick-status-order-00001'}),201).order;
+const listed=ok(await req('/api/admin/orders','GET',undefined,'customer1',true));
+assert.deepEqual(listed.transitions.Placed,['Confirmed','Cancelled']);assert.deepEqual(listed.transitions.Delivered,[]);
+assert.equal(listed.orders.find(x=>x.id===quickOrder.id).status,'Placed');
+const review=ok(await req('/api/admin/orders/'+quickOrder.id,'GET',undefined,'customer1',true));assert.equal(review.order.items[0].quantity,2);assert.deepEqual(review.next,['Confirmed','Cancelled']);
+ok(await req('/api/admin/orders/'+quickOrder.id,'PUT',{status:'Packed',expected_status:'Placed'},'customer1',true),409);
+ok(await req('/api/admin/orders/'+quickOrder.id,'PUT',{status:'Confirmed',expected_status:'wrong'},'customer1',true),422);
+ok(await req('/api/admin/orders/'+quickOrder.id,'PUT',{status:'Confirmed',expected_status:'Placed'},'customer2',true),403);
+assert.equal(ok(await req('/api/admin/orders/'+quickOrder.id,'PUT',{status:'Confirmed',expected_status:'Placed'},'customer1',true)).order.status,'Confirmed');
+ok(await req('/api/admin/orders/'+quickOrder.id,'PUT',{status:'Cancelled',expected_status:'Placed'},'customer1',true),409);
+assert.equal(ok(await req('/api/catalog')).products.find(p=>p.id==='db-original-shukto-kit').stock,quickBefore-2);
+assert.equal(ok(await req('/api/admin/orders/'+quickOrder.id,'PUT',{status:'Cancelled',expected_status:'Confirmed'},'customer1',true)).order.status,'Cancelled');
+ok(await req('/api/admin/orders/'+quickOrder.id,'PUT',{status:'Cancelled',expected_status:'Confirmed'},'customer1',true),409);
+assert.equal(ok(await req('/api/catalog')).products.find(p=>p.id==='db-original-shukto-kit').stock,quickBefore);
+assert.deepEqual(ok(await req('/api/admin/orders/'+quickOrder.id,'GET',undefined,'customer1',true)).next,[]);
 ok(await req('/api/admin/logout','POST',{},'customer1',true));
 ok(await req('/api/admin/dashboard','GET',undefined,'customer1',true),403);
 console.log('PASS '+count+' API checks including authorization, persistent orders, coupon, concurrency guards, status transitions, inventory releases, admin CRUD, reporting.');
