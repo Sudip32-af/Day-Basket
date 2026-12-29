@@ -8,7 +8,7 @@ const probe=createServer();
 await new Promise(resolve=>probe.listen(0,'127.0.0.1',resolve));
 const port=probe.address().port;
 await new Promise(resolve=>probe.close(resolve));
-const data=mkdtempSync(join(tmpdir(),'daybasket-test-')),base='http://127.0.0.1:'+port,password='qa-local-test-only-2468';
+const data=mkdtempSync(join(tmpdir(),'daybasket-test-')),base='http://127.0.0.1:'+port,password=crypto.randomUUID()+crypto.randomUUID();
 let server;
 async function start(){
  server=spawn(process.execPath,['local/server.mjs'],{env:{...process.env,PORT:String(port),DAYBASKET_DATA_DIR:data,DAYBASKET_ADMIN_CODE:password},stdio:['ignore','pipe','pipe']});
@@ -24,7 +24,7 @@ async function api(path,method='GET',obj,account='qa1',admin=false){
 try{
  await start();
  assert.equal((await fetch(base+'/')).status,200);assert.equal((await fetch(base+'/admin')).status,200);
- const initial=await api('/api/catalog');assert.equal(initial.val.products.length,16);
+ const initial=await api('/api/catalog');assert.equal(initial.val.products.length,28);
  assert.equal((await api('/api/admin/dashboard')).response.status,403);
  const log=await api('/api/admin/login','POST',{username:'admin',password});assert.equal(log.response.status,200);cookie=log.response.headers.get('set-cookie').split(';')[0];
  assert.equal((await api('/api/admin/dashboard','GET',undefined,'qa1',true)).response.status,200);

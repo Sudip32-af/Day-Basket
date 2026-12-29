@@ -1,4 +1,4 @@
-# DayBasket v1.7.0 – QA-reviewed local development package
+# DayBasket v1.8.0 – QA-reviewed local development package
 
 This is a standalone local copy of DayBasket's navy/coral ecommerce storefront, admin console and commerce API. No cloud access, account connection, hosted admin password, npm installation or third-party payment/courier setup is needed.
 
@@ -29,7 +29,7 @@ Stop the server with Ctrl+C and run `npm.cmd run admin:reset`. It generates a ne
 Stop the existing local server. Back up its entire `local-data` folder before updating. Clone the current main branch into a new folder, then copy the old `local-data` directory into the new folder before starting. The migration preserves existing products, orders, stock, and admin code. The old shared browser basket is isolated by account in v1.1; you may need to rebuild an existing unsubmitted basket.
 
 ## Persistent local data
-`local-data/daybasket.sqlite` starts with a clean seed of 16 products, example stock and FRESH50. Local orders and stock/setting changes remain after restarting. No production database records or credentials are included, and changes do not sync to the hosted site. Back up the entire local-data folder after stopping the server. To start a separate clean test database, stop the server and move the local-data folder to a backup location, then restart.
+`local-data/daybasket.sqlite` starts with a clean seed of 28 products, example stock and FRESH50. Local orders and stock/setting changes remain after restarting. No production database records or credentials are included, and changes do not sync to the hosted site. Back up the entire local-data folder after stopping the server. To start a separate clean test database, stop the server and move the local-data folder to a backup location, then restart.
 
 ## Source folders
 - `dist/`: editable HTML, JS, CSS and image assets, plus generated worker (built locally).
@@ -40,7 +40,7 @@ Stop the existing local server. Back up its entire `local-data` folder before up
 - `scripts/build-worker.mjs`: embeds frontend assets into worker.
 - `scripts/test-commerce.mjs`: API regression checks (in-memory, isolated DB).
 
-After editing frontend or Worker source, run `npm run build` before restarting the server. Run `npm test` to execute the regression checks without modifying your local database. Run `npm run test:local` for HTTP/concurrency/restart tests and `npm run test:upgrade` for the existing-data migration test. Run `npm run test:admin` for account provisioning, login and password resets. The existing Python `build.py` can regenerate the storefront HTML from its template (Python 3 is optional, not required to run).
+After editing frontend or Worker source, run `npm run build` before restarting the server. Run `npm test` to execute the regression checks without modifying your local database. Run `npm run test:local` for HTTP/concurrency/restart tests and `npm run test:upgrade` for the existing-data migration test. Run `npm run test:admin` for account provisioning, login and password resets. The old Python `build.py` is a legacy generator; do not run it to regenerate current pages because it omits the newer install/location and catalog markup. Use the checked-in HTML with the Node build.
 
 ### Alternative port
 PowerShell: `$env:PORT="3001"; npm.cmd start`
@@ -86,3 +86,6 @@ Open the live HTTPS site at https://day-basket.netlify.app/ and choose **Install
 ## Mobile downloads
 - [Android signed APK v1.7.0](https://raw.githubusercontent.com/Sudip32-af/Day-Basket/main/android/release/DayBasket_v1.7.0_Android.apk) — [Android build source and verification](android/README.md).
 - [iPhone/iPad free PWA and installation instructions](ios/README.md) — not an IPA or App Store submission.
+
+## v1.8.0 DayBasket Originals — differentiated demo catalog
+12 regional cook-at-home ingredient kit concepts complement the 16 original grocery products. The new category is discoverable from the home shelf, mega menu, search, Shop filter and admin product/inventory console. All kits have original illustrative AI-generated images, demo price and independent stock. The additive migration inserts only missing Originals SKUs in already-initialized databases and never replaces existing product records, stock, orders or credentials. Bundles have their own stock; component-level ingredient inventory is not implemented. Exact comparable competitor kit listings were not located in the sampled public catalog searches; availability varies by PIN/date, and exclusivity is not asserted. No supplier, real availability, nutritional or food safety claims are verified. See CATALOG_RESEARCH.md. The shared web app/PWA and existing native wrappers use the same online catalog after deployment; no new APK or IPA build.

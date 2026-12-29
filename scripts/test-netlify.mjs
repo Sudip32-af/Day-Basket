@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {createBackend} from '../netlify/lib/backend.mjs';
-const fakeToken='qa-only-activation-token';const pass='qa-only-password-123456789';
+const fakeToken=crypto.randomUUID()+crypto.randomUUID();const pass=crypto.randomUUID()+crypto.randomUUID();
 const verifier=createHash('sha256').update(fakeToken).digest('hex');
 class MockStore{
  data=null;etag=null;version=0;
@@ -15,7 +15,7 @@ async function call(path,method='GET',body,cookies=cookie,extra={}){
  const payload=await res.json().catch(()=>({}));return{res,payload};
 }
 function ok(r,status=200){assert.equal(r.res.status,status,JSON.stringify(r.payload));count++;return r.payload}
-const catalog=await call('/api/catalog');ok(catalog);assert.equal(catalog.payload.products.length,16);cookie=catalog.res.headers.getSetCookie()[0].split(';')[0];
+const catalog=await call('/api/catalog');ok(catalog);assert.equal(catalog.payload.products.length,28);cookie=catalog.res.headers.getSetCookie()[0].split(';')[0];
 assert.match(cookie,/^db_visitor=[a-f0-9]{64}\.[a-f0-9]{64}$/);
 ok(await call('/api/admin/dashboard'),403);
 ok(await call('/api/admin/dashboard','GET',null,'',{'oai-authenticated-user-id':'admin'}),403);

@@ -11,7 +11,8 @@
   {name:"Pantry staples",category:"Pantry staples",subtitle:"Rice, atta, lentils and wholesome pantry essentials.",image:"rice",tone:"#f7ecdb"},
   {name:"Snacks & treats",category:"Snacks & treats",subtitle:"Crunchy snacks and little sweet treats.",image:"chips",tone:"#fae3d9"},
   {name:"Drinks",category:"Drinks",subtitle:"Refresh your day with drinks from our market.",image:"juice",tone:"#f9efd5"},
-  {name:"Home essentials",category:"Home essentials",subtitle:"Convenient everyday household essentials.",image:"handwash",tone:"#eae6f7"}
+  {name:"Home essentials",category:"Home essentials",subtitle:"Convenient everyday household essentials.",image:"handwash",tone:"#eae6f7"},
+  {name:"DayBasket Originals",category:"DayBasket Originals",subtitle:"Illustrative regional ingredient kits for home cooking.",image:"db-original-shukto-kit",tone:"#f5e2d5"}
  ];
  const icons={arrow:'<path d="m9 18 6-6-6-6"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',heart:'<path d="M12 21 4 13C-1 8 6 2 12 8c6-6 13 0 8 5Z"/>',bag:'<path d="M5 8h14l2 13H3L5 8zm4 0V6a3 3 0 0 1 6 0v2"/>',tag:'<path d="M3 4h9l9 9-8 8-10-10V4Z"/><circle cx="7.5" cy="8.5" r="1"/>'};
  const svg=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[n]+'</svg>';

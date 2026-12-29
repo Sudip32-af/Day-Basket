@@ -422,3 +422,10 @@ html.netlify-host{--hosting-badge-space:58px}
 .location-dialog[open]{display:flex;flex-direction:column;overflow:hidden}
 .location-dialog .drawer-head{flex:none}
 .location-dialog .location-body{max-height:none;min-height:0;flex:1;overflow:auto}
+
+/* Originals collection */
+.originals-shelf .section-heading p{margin:6px 0 0;color:#626b78;font-size:13px;max-width:45ch;line-height:1.5}.category-card:last-child .category-photo{background:#F5E2D5}
+@media(min-width:1025px){.category-grid{grid-template-columns:repeat(7,minmax(0,1fr))}.cat-nav-inner{gap:10px}.mega-toggle{white-space:nowrap}.cat-nav-inner{overflow-x:auto;scrollbar-width:thin}}
+
+@media(min-width:761px) and (max-width:1024px){.category-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){.category-grid .category-card:last-child{grid-column:1/-1;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;text-align:left;padding:8px 12px;min-height:auto;gap:13px}.category-grid .category-card:last-child .category-photo{width:76px;height:76px;flex:0 0 76px}.category-grid .category-card:last-child strong{font-size:15px}}
